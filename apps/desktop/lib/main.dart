@@ -114,12 +114,12 @@ class _AirpadDesktopHomeState extends State<AirpadDesktopHome> {
     );
 
     // 4. Inject client / helper setup
-    const macChannel = MethodChannel('com.airpad.desktop/inject');
+    const nativeChannel = MethodChannel('com.airpad.desktop/inject');
     AirpadInjectClient? inject;
 
-    if (Platform.isMacOS) {
+    if (Platform.isMacOS || Platform.isWindows) {
       try {
-        final bool isTrusted = await macChannel.invokeMethod('checkPermissions') ?? false;
+        final bool isTrusted = await nativeChannel.invokeMethod('checkPermissions') ?? false;
         _injectConnected = isTrusted;
       } catch (_) {
         _injectConnected = false;
@@ -140,8 +140,8 @@ class _AirpadDesktopHomeState extends State<AirpadDesktopHome> {
 
     // Forward events from session to platform injector
     server.onEventReceived.listen((event) {
-      if (Platform.isMacOS) {
-        macChannel.invokeMethod('injectEvent', event.toJson());
+      if (Platform.isMacOS || Platform.isWindows) {
+        nativeChannel.invokeMethod('injectEvent', event.toJson());
       } else {
         inject?.sendEvent(event);
       }
@@ -154,8 +154,8 @@ class _AirpadDesktopHomeState extends State<AirpadDesktopHome> {
     });
 
     server.onClientDisconnected.listen((_) {
-      if (Platform.isMacOS) {
-        macChannel.invokeMethod('releaseAll');
+      if (Platform.isMacOS || Platform.isWindows) {
+        nativeChannel.invokeMethod('releaseAll');
       } else {
         inject?.disconnect();
       }
