@@ -38,7 +38,7 @@ class MulticastDiscoveryService {
         InternetAddress.anyIPv4,
         listenPort,
         reuseAddress: true,
-        reusePort: true,
+        reusePort: !Platform.isWindows,
       );
       _socket!.broadcastEnabled = true;
       _socket!.multicastLoopback = true;

@@ -1,0 +1,75 @@
+name: Build & Release Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows Receiver
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Enable Windows Desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Install dependencies
+        shell: pwsh
+        run: |
+          cd packages/airpad_core; flutter pub get
+          cd ../airpad_ui; flutter pub get
+          cd ../../apps/desktop; flutter pub get
+
+      - name: Build Windows App
+        shell: pwsh
+        run: |
+          cd apps/desktop
+          flutter build windows --release
+
+      - name: Package Windows App into ZIP
+        shell: pwsh
+        run: |
+          $stage = "${{ github.workspace }}\airpad-windows-x86_64"
+          if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
+          New-Item -ItemType Directory -Path $stage | Out-Null
+          Copy-Item -Recurse "apps\desktop\build\windows\x64\runner\Release\*" $stage
+          Compress-Archive -Path $stage -DestinationPath "${{ github.workspace }}\airpad-windows-x86_64.zip" -Force
+
+      - name: Generate Checksum
+        shell: pwsh
+        run: |
+          $hash = (Get-FileHash "airpad-windows-x86_64.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  airpad-windows-x86_64.zip" | Out-File -Encoding ascii "airpad-windows-x86_64.zip.sha256"
+          Get-Content "airpad-windows-x86_64.zip.sha256"
+
+      - name: Upload Artifact to Workflow Run
+        uses: actions/upload-artifact@v4
+        with:
+          name: airpad-windows
+          path: |
+            airpad-windows-x86_64.zip
+            airpad-windows-x86_64.zip.sha256
+
+      - name: Upload to Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          if [[ "${TAG_NAME}" == "master" || "${TAG_NAME}" == "main" || -z "${TAG_NAME}" ]]; then
+            TAG_NAME="v1.0.0-beta"
+          fi
+          gh release upload "${TAG_NAME}" airpad-windows-x86_64.zip airpad-windows-x86_64.zip.sha256 --clobber

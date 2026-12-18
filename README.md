@@ -1,7 +1,7 @@
 # AIRPAD
 
-> **Turn your Android phone into a wireless trackpad and keyboard for Linux & macOS.**  
-> Seamless zero-config Wi-Fi discovery, native input injection, strict monochrome aesthetic, and end-to-end TLS encryption. Works natively on **Linux** (Wayland & X11) and **macOS** (Apple Silicon & Intel).
+> **Turn your Android phone into a wireless trackpad and keyboard for Windows, Linux & macOS.**  
+> Seamless zero-config Wi-Fi discovery, native input injection, strict monochrome aesthetic, and end-to-end TLS encryption. Works natively on **Windows** (10/11), **Linux** (Wayland & X11), and **macOS** (Apple Silicon & Intel).
 
 ---
 
@@ -10,6 +10,18 @@
 ### 1. Install Desktop Receiver
 
 No repository cloning or compiling needed. Download the pre-built bundle for your OS from [**GitHub Releases**](https://github.com/frsaghna/airpad/releases/latest):
+
+#### 🪟 Windows (Windows 10 & 11)
+
+Download **`airpad-windows-x86_64.zip`**, extract it, and run **`AIRPAD.exe`**:
+
+```powershell
+curl.exe -sLO https://github.com/frsaghna/airpad/releases/latest/download/airpad-windows-x86_64.zip
+Expand-Archive airpad-windows-x86_64.zip -DestinationPath .
+.\airpad-windows-x86_64\AIRPAD.exe
+```
+
+> **Windows Defender Firewall:** On first launch, allow **AIRPAD** on your **Private** network so your phone can discover and connect on port `53318` (TCP & UDP).
 
 #### 🍎 macOS (MacBook, Mac Mini, iMac)
 
@@ -107,10 +119,16 @@ Switch between modes using the top tabs on your mobile controller:
 ### Desktop not discovered on phone?
 1. Make sure both devices are on the same Wi-Fi network.
 2. Allow port `53318` on your firewall:
-   ```bash
-   sudo ufw allow 53318/tcp
-   sudo ufw allow 53318/udp
-   ```
+   - **Windows (PowerShell as Administrator):**
+     ```powershell
+     New-NetFirewallRule -DisplayName "AIRPAD TCP" -Direction Inbound -Protocol TCP -LocalPort 53318 -Action Allow
+     New-NetFirewallRule -DisplayName "AIRPAD UDP" -Direction Inbound -Protocol UDP -LocalPort 53318 -Action Allow
+     ```
+   - **Linux (UFW):**
+     ```bash
+     sudo ufw allow 53318/tcp
+     sudo ufw allow 53318/udp
+     ```
 3. If your router blocks multicast (AP Isolation), connect directly using **Scan QR** or **Enter IP**.
 
 ### macOS: Accessibility Permission Needed
@@ -143,14 +161,17 @@ sudo usermod -aG input $USER
 
 ## 🛠️ Building from Source
 
-Requirements: Flutter SDK 3.x+, Rust & Cargo, and Linux development headers (`libgtk-3-dev`).
+Requirements: Flutter SDK 3.x+, plus platform toolchain (Visual Studio C++ Desktop workload on Windows, Xcode on macOS, or Rust & Cargo + `libgtk-3-dev` on Linux).
 
 ```bash
 # Run all tests (Core, UI, Desktop, Mobile, and Rust)
 ./scripts/test.sh
 
-# Build desktop release package
+# Build Linux desktop release package
 ./scripts/package-desktop.sh
+
+# Build Windows desktop release package (PowerShell on Windows)
+.\scripts\package-windows.ps1
 
 # Build mobile Android APK
 cd apps/mobile && flutter build apk --release
