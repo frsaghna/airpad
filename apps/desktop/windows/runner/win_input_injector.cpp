@@ -353,19 +353,19 @@ bool WinInputInjector::IsExtendedKey(uint16_t vk) {
 
 std::optional<uint16_t> WinInputInjector::MapModifierName(const std::string& name) {
   const std::string lower = ToLowerAscii(name);
-  if (lower == "ctrl" || lower == "control") return VK_LCONTROL;
-  if (lower == "alt" || lower == "option") return VK_LMENU;
-  if (lower == "shift") return VK_LSHIFT;
+  if (lower == "ctrl" || lower == "control") return static_cast<uint16_t>(VK_LCONTROL);
+  if (lower == "alt" || lower == "option") return static_cast<uint16_t>(VK_LMENU);
+  if (lower == "shift") return static_cast<uint16_t>(VK_LSHIFT);
   if (lower == "meta" || lower == "super" || lower == "cmd" ||
       lower == "command" || lower == "win") {
-    return VK_LWIN;
+    return static_cast<uint16_t>(VK_LWIN);
   }
   return std::nullopt;
 }
 
 std::optional<uint16_t> WinInputInjector::MapKeyCode(const std::string& code) {
   if (code == " ") {
-    return VK_SPACE;
+    return static_cast<uint16_t>(VK_SPACE);
   }
 
   const std::string lower = ToLowerAscii(code);
@@ -393,58 +393,58 @@ std::optional<uint16_t> WinInputInjector::MapKeyCode(const std::string& code) {
     if (lower.size() == 2 && lower[1] >= '1' && lower[1] <= '9') {
       return static_cast<uint16_t>(VK_F1 + (lower[1] - '1'));
     }
-    if (lower == "f10") return VK_F10;
-    if (lower == "f11") return VK_F11;
-    if (lower == "f12") return VK_F12;
+    if (lower == "f10") return static_cast<uint16_t>(VK_F10);
+    if (lower == "f11") return static_cast<uint16_t>(VK_F11);
+    if (lower == "f12") return static_cast<uint16_t>(VK_F12);
   }
 
   // Special & editing keys
-  if (lower == "enter" || lower == "return") return VK_RETURN;
-  if (lower == "tab") return VK_TAB;
-  if (lower == "space") return VK_SPACE;
-  if (lower == "backspace") return VK_BACK;
-  if (lower == "delete" || lower == "forwarddelete" || lower == "del") return VK_DELETE;
-  if (lower == "insert") return VK_INSERT;
-  if (lower == "escape" || lower == "esc") return VK_ESCAPE;
-  if (lower == "capslock") return VK_CAPITAL;
+  if (lower == "enter" || lower == "return") return static_cast<uint16_t>(VK_RETURN);
+  if (lower == "tab") return static_cast<uint16_t>(VK_TAB);
+  if (lower == "space") return static_cast<uint16_t>(VK_SPACE);
+  if (lower == "backspace") return static_cast<uint16_t>(VK_BACK);
+  if (lower == "delete" || lower == "forwarddelete" || lower == "del") return static_cast<uint16_t>(VK_DELETE);
+  if (lower == "insert") return static_cast<uint16_t>(VK_INSERT);
+  if (lower == "escape" || lower == "esc") return static_cast<uint16_t>(VK_ESCAPE);
+  if (lower == "capslock") return static_cast<uint16_t>(VK_CAPITAL);
 
   // Punctuation / OEM keys
-  if (lower == "minus" || lower == "-") return VK_OEM_MINUS;
-  if (lower == "equal" || lower == "=") return VK_OEM_PLUS;
-  if (lower == "bracketleft" || lower == "[") return VK_OEM_4;
-  if (lower == "bracketright" || lower == "]") return VK_OEM_6;
-  if (lower == "backslash" || lower == "\\") return VK_OEM_5;
-  if (lower == "semicolon" || lower == ";") return VK_OEM_1;
-  if (lower == "quote" || lower == "'") return VK_OEM_7;
-  if (lower == "backquote" || lower == "`") return VK_OEM_3;
-  if (lower == "comma" || lower == ",") return VK_OEM_COMMA;
-  if (lower == "period" || lower == ".") return VK_OEM_PERIOD;
-  if (lower == "slash" || lower == "/") return VK_OEM_2;
+  if (lower == "minus" || lower == "-") return static_cast<uint16_t>(VK_OEM_MINUS);
+  if (lower == "equal" || lower == "=") return static_cast<uint16_t>(VK_OEM_PLUS);
+  if (lower == "bracketleft" || lower == "[") return static_cast<uint16_t>(VK_OEM_4);
+  if (lower == "bracketright" || lower == "]") return static_cast<uint16_t>(VK_OEM_6);
+  if (lower == "backslash" || lower == "\\") return static_cast<uint16_t>(VK_OEM_5);
+  if (lower == "semicolon" || lower == ";") return static_cast<uint16_t>(VK_OEM_1);
+  if (lower == "quote" || lower == "'") return static_cast<uint16_t>(VK_OEM_7);
+  if (lower == "backquote" || lower == "`") return static_cast<uint16_t>(VK_OEM_3);
+  if (lower == "comma" || lower == ",") return static_cast<uint16_t>(VK_OEM_COMMA);
+  if (lower == "period" || lower == ".") return static_cast<uint16_t>(VK_OEM_PERIOD);
+  if (lower == "slash" || lower == "/") return static_cast<uint16_t>(VK_OEM_2);
 
   // Modifiers
-  if (lower == "controlleft" || lower == "ctrl" || lower == "control") return VK_LCONTROL;
-  if (lower == "controlright" || lower == "rightctrl" || lower == "rightcontrol") return VK_RCONTROL;
-  if (lower == "shiftleft" || lower == "shift") return VK_LSHIFT;
-  if (lower == "shiftright" || lower == "rightshift") return VK_RSHIFT;
-  if (lower == "altleft" || lower == "alt" || lower == "option") return VK_LMENU;
-  if (lower == "altright" || lower == "rightalt" || lower == "rightoption") return VK_RMENU;
+  if (lower == "controlleft" || lower == "ctrl" || lower == "control") return static_cast<uint16_t>(VK_LCONTROL);
+  if (lower == "controlright" || lower == "rightctrl" || lower == "rightcontrol") return static_cast<uint16_t>(VK_RCONTROL);
+  if (lower == "shiftleft" || lower == "shift") return static_cast<uint16_t>(VK_LSHIFT);
+  if (lower == "shiftright" || lower == "rightshift") return static_cast<uint16_t>(VK_RSHIFT);
+  if (lower == "altleft" || lower == "alt" || lower == "option") return static_cast<uint16_t>(VK_LMENU);
+  if (lower == "altright" || lower == "rightalt" || lower == "rightoption") return static_cast<uint16_t>(VK_RMENU);
   if (lower == "metaleft" || lower == "meta" || lower == "super" ||
       lower == "command" || lower == "cmd" || lower == "win") {
-    return VK_LWIN;
+    return static_cast<uint16_t>(VK_LWIN);
   }
   if (lower == "metaright" || lower == "rightmeta" || lower == "rightsuper") {
-    return VK_RWIN;
+    return static_cast<uint16_t>(VK_RWIN);
   }
 
   // Arrows & navigation
-  if (lower == "arrowleft" || lower == "left") return VK_LEFT;
-  if (lower == "arrowright" || lower == "right") return VK_RIGHT;
-  if (lower == "arrowup" || lower == "up") return VK_UP;
-  if (lower == "arrowdown" || lower == "down") return VK_DOWN;
-  if (lower == "home") return VK_HOME;
-  if (lower == "end") return VK_END;
-  if (lower == "pageup") return VK_PRIOR;
-  if (lower == "pagedown") return VK_NEXT;
+  if (lower == "arrowleft" || lower == "left") return static_cast<uint16_t>(VK_LEFT);
+  if (lower == "arrowright" || lower == "right") return static_cast<uint16_t>(VK_RIGHT);
+  if (lower == "arrowup" || lower == "up") return static_cast<uint16_t>(VK_UP);
+  if (lower == "arrowdown" || lower == "down") return static_cast<uint16_t>(VK_DOWN);
+  if (lower == "home") return static_cast<uint16_t>(VK_HOME);
+  if (lower == "end") return static_cast<uint16_t>(VK_END);
+  if (lower == "pageup") return static_cast<uint16_t>(VK_PRIOR);
+  if (lower == "pagedown") return static_cast<uint16_t>(VK_NEXT);
 
   return std::nullopt;
 }
